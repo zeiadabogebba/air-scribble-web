@@ -1,0 +1,46 @@
+<%
+const rows = [
+  ['rounds', 'flag', 'Rounds', ''],
+  ['drawTime', 'clock', 'Draw time', ' s'],
+  ['pickTime', 'clock', 'Word pick time', ' s'],
+  ['hints', 'hand', 'Hints', ''],
+];
+%>
+<section class="screen lobby" data-for="lobby" hidden>
+  <header class="lobby-top">
+    <button class="bare" type="button" data-leave aria-label="Leave the room"><%- include('../partials/logo', { cls: 'lg' }) %></button>
+    <p class="room-code"><span class="caps">Room</span> <b data-code-text></b></p>
+  </header>
+  <div class="lobby-main">
+    <section class="panel lobby-players">
+      <div class="panel-head"><h2 class="title">Players</h2><span class="display-s" id="lobby-count"></span></div>
+      <div class="tiles" id="tiles"></div>
+      <%- include('../partials/webcam', { id: 'lobby-webcam' }) %>
+    </section>
+    <section class="panel lobby-settings">
+      <h2 class="title">Room settings</h2>
+      <% rows.forEach(([key, image, label, unit]) => { %>
+        <label class="setting">
+          <%- icon(image, 24) %>
+          <span class="body-l"><%= label %></span>
+          <select data-setting="<%= key %>"><% OPTIONS[key].forEach((v) => { %><option value="<%= v %>"><%= v + unit %></option><% }) %></select>
+        </label>
+      <% }) %>
+      <p class="body-l difficulty-title">Word difficulty <small>points for guessing, plus up to <%= SPEED_BONUS %> for speed</small></p>
+      <div class="segmented" role="radiogroup" aria-label="Word difficulty">
+        <% OPTIONS.difficulty.forEach((d) => { %><label><input type="radio" name="difficulty" value="<%= d %>"><span><%= d === 'mixed' ? 'Mix' : d %> <small><%= d === 'mixed' ? `${WORD_POINTS.easy}–${WORD_POINTS.hard}` : WORD_POINTS[d] %> pts</small></span></label><% }) %>
+      </div>
+      <label class="setting show-camera">
+        <span class="emoji" aria-hidden="true">📷</span>
+        <span class="body-l">Show the artist's camera <small id="camera-note"></small></span>
+        <input type="checkbox" class="switch" id="showCamera">
+      </label>
+    </section>
+  </div>
+  <div class="lobby-bar">
+    <input class="field" id="invite" readonly aria-label="Invite link">
+    <button class="btn" type="button" data-invite><%- icon('link', 26) %>Copy invite</button>
+    <button class="btn" type="button" data-dialog="camera"><%- icon('hand-ink', 26) %>Camera</button>
+    <button class="btn mint" type="button" id="start"><%- icon('play-mint', 26) %><span>Start game!</span></button>
+  </div>
+</section>

@@ -1,0 +1,66 @@
+<%
+const pages = [
+  ['about', 'About the project', [
+    'Air Scribble is a drawing and guessing party game with a twist: the artist can draw in the air, with a fingertip tracked by the webcam. A mouse, pen or touch screen works too.',
+    'It started as a Human-Computer Interaction project at MIU.',
+  ]],
+  ['tracking', 'How tracking works', [
+    'Your browser reads the webcam and MediaPipe finds 21 points on your hand. The tip of your index finger is the brush, and the fingers you hold up are the gesture.',
+  ]],
+  ['privacy', 'Privacy', [
+    'There are no accounts. Your nickname, guesses and drawings are only kept while the room is open, and they disappear when the last player leaves.',
+    "Your webcam picture is read inside your own browser, and only the lines you draw are sent to the game. The exception is a room where the host shows the artist's camera: there, the other players see your picture while you draw. You are told first, and nothing is recorded.",
+    'Your nickname and settings are remembered in your own browser.',
+  ]],
+];
+%>
+<% pages.forEach(([id, title, lines]) => { %>
+<dialog id="dlg-<%= id %>" class="card dlg">
+  <h2 class="title ink"><%= title %></h2>
+  <% lines.forEach((line) => { %><p><%= line %></p><% }) %>
+  <form method="dialog"><button class="btn small">Got it</button></form>
+</dialog>
+<% }) %>
+<dialog id="dlg-camera" class="card dlg dlg-camera">
+  <h2 class="title ink">Your hand is the controller</h2>
+  <div class="cam-view"><img id="cam-preview" data-mirror alt="Your camera"></div>
+  <p class="strong" id="cam-text" role="status"></p>
+  <p class="cam-shared" id="cam-shared" hidden>📷 The other players will see your camera while you draw.</p>
+  <ul class="poses">
+    <li data-pose="draw"><b>☝️ One finger</b> Draw</li>
+    <li data-pose="move"><b>✌️ Two fingers</b> Move</li>
+    <li data-pose="erase"><b>🖐️ Open palm</b> Erase</li>
+    <li data-pose="pause"><b>✊ Fist</b> Pause</li>
+  </ul>
+  <form method="dialog" class="dlg-actions">
+    <button class="btn small mint" type="button" id="cam-on">Turn on camera</button>
+    <button class="btn small" type="button" id="cam-again">Restart camera</button>
+    <button class="btn small danger" type="button" id="cam-off">Turn off</button>
+    <button class="btn small">Done</button>
+  </form>
+</dialog>
+<dialog id="dlg-notice" class="card dlg">
+  <h2 class="title ink">📷 Cameras are shown here</h2>
+  <p>The host turned on <b>Show the artist's camera</b>. If you draw with your camera, <b>everyone in this room sees your live video</b> during your turn.</p>
+  <p>Don't want to be seen? Draw with the mouse or touch instead. Your camera stays off unless you turn it on.</p>
+  <form method="dialog" class="dlg-actions">
+    <button class="btn small danger" type="button" data-leave>Leave room</button>
+    <button class="btn small mint" type="button" id="notice-ok">OK, got it</button>
+  </form>
+</dialog>
+<dialog id="dlg-menu" class="card dlg">
+  <h2 class="title ink">Room <span data-code-text></span></h2>
+  <label class="volume">Volume <input type="range" id="volume" min="0" max="100"></label>
+  <form method="dialog" class="dlg-actions">
+    <button class="btn small danger" type="button" data-leave>Leave game</button>
+    <button class="btn small">Back to game</button>
+  </form>
+</dialog>
+<dialog id="dlg-player" class="card dlg">
+  <div class="dlg-player"><img width="96" height="96" alt=""><h2 class="title ink"></h2></div>
+  <form method="dialog" class="dlg-actions">
+    <button class="btn small" type="button" id="mute">Mute</button>
+    <button class="btn small danger" type="button" id="kick">Vote kick</button>
+    <button class="btn small">Close</button>
+  </form>
+</dialog>

@@ -1,0 +1,79 @@
+<section class="screen play" data-for="game" hidden>
+  <header class="card topbar">
+    <div class="top-left">
+      <div class="timer" role="timer"><img src="/img/timer-bells.svg" width="76" height="27" alt=""><b id="clock">0</b></div>
+      <div><p class="display-s" id="round"></p><p class="body-s" id="turn"></p></div>
+    </div>
+    <div class="top-word"><p class="caps" id="word-label"></p><p id="word"></p></div>
+    <div class="top-right">
+      <%- include('../partials/logo', { cls: 'sm' }) %>
+      <button class="tool" type="button" data-dialog="camera" aria-label="Camera" aria-pressed="false"><%- icon('hand-ink', 28) %></button>
+      <button class="tool sound-toggle" type="button" aria-label="Sound" aria-pressed="true"><%- icon('sound', 28) %></button>
+      <button class="tool" type="button" data-dialog="menu" aria-label="Game menu"><%- icon('gear', 28) %></button>
+    </div>
+  </header>
+  <aside class="side">
+    <ol class="card players" id="players"></ol>
+    <button class="btn ghost small group-only" type="button" data-invite><%- icon('link-white', 20) %>Invite friends</button>
+    <button class="btn ghost small practice-only" type="button" data-skip hidden><%- icon('dice', 20) %>New word</button>
+  </aside>
+  <div class="center">
+    <div class="card canvas-card">
+      <canvas id="canvas" aria-label="The drawing"></canvas>
+      <p class="pill who" id="who"></p>
+      <p class="pill hint" id="hint" hidden></p>
+      <div class="rate" id="rate">
+        <% [[1, 'Like', '👍'], [-1, 'Dislike', '👎']].forEach(([value, name, emoji]) => { %><button class="tool" type="button" data-rate="<%= value %>" aria-label="<%= name %> this drawing"><%= emoji %></button><% }) %>
+      </div>
+      <div class="hand-lost" id="hand-lost" hidden>
+        <div class="card">
+          <img src="/img/dotty.svg" width="98" height="91" alt="">
+          <h2 class="display-m">Where did your hand go?</h2>
+          <p>Raise your hand back into the yellow box.<br>Your drawing is safe, but the timer keeps running.</p>
+        </div>
+      </div>
+      <div class="overlay" id="waiting" hidden>
+        <img id="waiting-face" width="140" height="140" alt="">
+        <p class="display-l yellow" id="waiting-text"></p>
+      </div>
+      <div class="overlay" id="reveal" hidden>
+        <p class="caps">The word was</p>
+        <p class="display-xl yellow" id="reveal-word"></p>
+        <ul class="card gains" id="gains"></ul>
+        <p class="body-l next"><%- icon('clock', 22) %><span id="next"></span></p>
+      </div>
+    </div>
+    <div class="card toolbar" id="toolbar" hidden>
+      <div class="colors" role="group" aria-label="Colors">
+        <% ['Ink', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Violet', 'Brown', 'White', 'Pink'].forEach((n, i) => { %><button type="button" data-color="<%= i %>" style="--c:<%= palette[i] %>" aria-label="<%= n %>"></button><% }) %>
+      </div>
+      <hr>
+      <div class="group" role="group" aria-label="Brush size">
+        <% [['Small', .8], ['Medium', 1.6], ['Large', 2.8]].forEach(([name, d], i) => { %><button class="tool" type="button" data-size="<%= i %>" aria-label="<%= name %>"><i style="--d:<%= d %>rem"></i></button><% }) %>
+      </div>
+      <hr>
+      <div class="group" role="group" aria-label="Tools">
+        <% [['tool', 'brush', 'Brush (B)', 'brush'], ['tool', 'fill', 'Fill (F)', 'fill'], ['tool', 'eraser', 'Eraser (E)', 'eraser'], ['op', 'u', 'Undo (Ctrl+Z)', 'undo'], ['op', 'r', 'Redo (Ctrl+Y)', 'redo'], ['op', 'c', 'Clear', 'trash']].forEach(([kind, value, title, image]) => { %>
+        <button class="tool" type="button" data-<%= kind %>="<%= value %>" title="<%= title %>" aria-label="<%= title %>"><%- icon(image, 28) %></button>
+        <% }) %>
+        <button class="tool practice-only" type="button" data-skip title="New word" aria-label="New word" hidden><%- icon('refresh', 28) %></button>
+      </div>
+    </div>
+  </div>
+  <aside class="card chat">
+    <%- include('../partials/webcam', { id: 'webcam' }) %>
+    <h2 class="chat-head display-s"><%- icon('send', 20) %><span id="chat-title">Chat</span></h2>
+    <div class="messages" role="log" aria-live="polite"></div>
+    <form class="guess-form group-only" id="guess" autocomplete="off">
+      <input id="guess-input" maxlength="100" aria-label="Your guess">
+      <button class="tool mint" type="submit" aria-label="Send"><%- icon('send', 24) %></button>
+    </form>
+  </aside>
+  <div class="pick" id="pick" hidden>
+    <img src="/img/dotty.svg" width="196" height="182" alt="">
+    <h2 class="display-l yellow">Your turn to draw!</h2>
+    <p class="body-l">Choose a word<span class="group-only">. Harder words earn more points.</span></p>
+    <div class="word-cards" id="word-cards"></div>
+    <p class="pick-tip">Click a card, or press 1, 2 or 3</p>
+  </div>
+</section>

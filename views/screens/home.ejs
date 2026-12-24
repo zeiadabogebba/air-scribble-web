@@ -1,0 +1,55 @@
+<section class="screen home" data-for="home">
+  <button class="tool sound-toggle" type="button" aria-label="Sound" aria-pressed="true"><%- icon('sound', 28) %></button>
+  <header class="home-logo">
+    <h1><%- include('../partials/logo', { cls: 'xl' }) %></h1>
+    <p class="tagline caps">The air-drawing party game</p>
+  </header>
+  <div class="home-main">
+    <form class="play-panel" id="play-form" autocomplete="off">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-quick" aria-controls="play-body" aria-selected="true" data-tab="quick">Quick play</button>
+        <button type="button" role="tab" id="tab-private" aria-controls="play-body" aria-selected="false" data-tab="private">Private room</button>
+      </div>
+      <div class="play-body panel" id="play-body" role="tabpanel">
+        <div class="avatar-picker">
+          <div class="face-row">
+            <button class="bare" type="button" data-face="-1" aria-label="Previous face"><%- icon('chev-l', 40) %></button>
+            <div class="face-ring"><img id="face" src="/img/faces/<%= FACES[0] %>.svg" width="200" height="200" alt="Your face" data-faces="<%= FACES.join(' ') %>"></div>
+            <button class="bare" type="button" data-face="1" aria-label="Next face"><%- icon('chev-r', 40) %></button>
+          </div>
+          <button class="btn ghost small" type="button" id="randomize"><%- icon('dice', 20) %>Randomize</button>
+        </div>
+        <div class="play-fields">
+          <label class="display-s" for="name">Pick a face<br>and a nickname</label>
+          <input class="field" id="name" maxlength="16" placeholder="Your nickname" spellcheck="false">
+          <input class="field code" id="code" maxlength="12" placeholder="Room code" aria-label="Room code" spellcheck="false" value="<%= code %>">
+          <button class="btn" type="submit"><%- icon('play', 26) %><span id="play-label">Play</span></button>
+          <button class="btn ghost small" type="button" id="create"><%- icon('users-white', 20) %>Create private room</button>
+          <button class="btn ghost small" type="button" id="practice"><%- icon('hand', 20) %>Practice alone</button>
+          <p class="note"><%- icon('lock', 18) %>No sign-up. Nothing is saved when the game ends.</p>
+        </div>
+      </div>
+    </form>
+    <aside class="how panel" aria-label="How to play">
+      <h2 class="title">How to play</h2>
+      <img src="/img/dotty.svg" width="252" height="234" alt="Dotty, the paint-drop mascot">
+      <div class="how-steps">
+        <% [
+          ['1. Join a room', 'Jump into quick play, or make a private room and send your friends the link.'],
+          ['2. Choose a word', 'On your turn you get three words. Harder words earn more points.'],
+          ['3. Draw it', 'Draw before the clock runs out. No letters, no numbers, no cheating!'],
+          ['4. Guess it', 'When others draw, type your guesses. The faster you are, the more you earn.'],
+          ['5. Win', 'Everyone draws once per round. The most points at the end wins.'],
+        ].forEach(([title, text], i) => { %><div class="step <%= i ? '' : 'on' %>"><h3 class="display-s"><%= title %></h3><p><%= text %></p></div><% }) %>
+      </div>
+      <div class="carousel">
+        <button class="bare" type="button" data-step="-1" aria-label="Previous step"><%- icon('chev-l', 32) %></button>
+        <span class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span>
+        <button class="bare" type="button" data-step="1" aria-label="Next step"><%- icon('chev-r', 32) %></button>
+      </div>
+    </aside>
+  </div>
+  <footer class="home-footer caps">
+    <% [['about', 'About the project'], ['tracking', 'How tracking works'], ['privacy', 'Privacy'], ['about', 'Team 2026 · MIU HCI']].forEach(([id, text]) => { %><button type="button" data-dialog="<%= id %>"><%= text %></button><% }) %>
+  </footer>
+</section>

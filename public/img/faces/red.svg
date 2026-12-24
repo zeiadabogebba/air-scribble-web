@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Avatar">
+<path id="Vector" d="M48 90C70.0914 90 88 72.0914 88 50C88 27.9086 70.0914 10 48 10C25.9086 10 8 27.9086 8 50C8 72.0914 25.9086 90 48 90Z" fill="#FF6B6B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#2B0B4F"/>
+<path id="Vector_2" opacity="0.55" d="M26 30C30 23.3333 35.3333 19.3333 42 18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<path id="Vector_3" d="M26 34L42 40M70 34L54 40" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#2B0B4F"/>
+<path id="Vector_4" d="M36 53C38.7614 53 41 50.7614 41 48C41 45.2386 38.7614 43 36 43C33.2386 43 31 45.2386 31 48C31 50.7614 33.2386 53 36 53Z" fill="#2B0B4F"/>
+<path id="Vector_5" d="M60 53C62.7614 53 65 50.7614 65 48C65 45.2386 62.7614 43 60 43C57.2386 43 55 45.2386 55 48C55 50.7614 57.2386 53 60 53Z" fill="#2B0B4F"/>
+<path id="Vector_6" d="M36 70C44 63.3333 52 63.3333 60 70" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#2B0B4F"/>
+</g>
+</svg>

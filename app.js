@@ -1,0 +1,18 @@
+const http = require('http');
+const path = require('path');
+const express = require('express');
+const { Server } = require('socket.io');
+const game = require('./config/game');
+const { PALETTE } = require('./public/js/drawing');
+const app = express();
+const server = http.createServer(app);
+const PORT = process.env.PORT || 3000;
+app.locals.icon = (name, size) => `<img class="icon" src="/img/icons/${name}.svg" alt="" style="--s:${size / 10}rem">`;
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+app.use((req, res, next) => { res.set('Content-Security-Policy', "connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com"); next(); });
+app.use(express.static(path.join(__dirname, 'public')));
+app.get(['/', '/r/:code'], (req, res) => res.render('game', { ...game, code: (req.params.code || '').toUpperCase(), palette: PALETTE }));
+app.use((req, res) => res.redirect('/'));
+require('./sockets')(new Server(server));
+server.listen(PORT, () => console.log(`Air Scribble running on http://localhost:${PORT}`));

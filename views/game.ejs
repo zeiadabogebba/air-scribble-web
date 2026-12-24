@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Air Scribble</title>
+  <link rel="icon" type="image/svg+xml" href="/img/dotty.svg">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <% ['drawing', 'board', 'sound', 'hand', 'camera', 'app'].forEach((file) => { %><script src="/js/<%= file %>.js" defer></script>
+  <% }) %>
+</head>
+<body data-code="<%= code %>">
+  <main id="stage">
+    <%- include('screens/home') %>
+    <%- include('screens/lobby') %>
+    <%- include('screens/game') %>
+    <%- include('screens/podium') %>
+  </main>
+  <%- include('partials/dialogs') %>
+  <div id="air-cursor" hidden aria-hidden="true"><i></i><span></span></div>
+  <div id="toast" role="status"></div>
+  <div id="offline" hidden>Connection lost. Reconnecting…</div>
+</body>
+</html>

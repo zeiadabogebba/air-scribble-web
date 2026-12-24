@@ -1,0 +1,17 @@
+<section class="screen podium-screen" data-for="podium" hidden>
+  <img class="confetti" src="/img/confetti.svg" width="1920" height="1080" alt="">
+  <div class="podium-logo"><%- include('../partials/logo', { cls: 'md' }) %></div>
+  <h1 class="display-xl yellow podium-title">Game over!</h1>
+  <div class="podium" id="podium"></div>
+  <section class="card best" id="best">
+    <p class="caps">👍 Most liked drawing</p>
+    <canvas id="best-canvas" width="294" height="203"></canvas>
+    <p class="strong" id="best-text"></p>
+  </section>
+  <section class="card stats" id="stats"></section>
+  <div class="podium-actions">
+    <button class="btn ghost" type="button" id="to-lobby"><%- icon('home', 26) %><span>Back to lobby</span></button>
+    <button class="btn" type="button" id="save"><%- icon('download', 26) %>Save drawings</button>
+    <button class="btn mint" type="button" id="again"><%- icon('refresh', 26) %><span>Play again!</span></button>
+  </div>
+</section>
