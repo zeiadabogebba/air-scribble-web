@@ -23,7 +23,7 @@ const pages = [
 <% }) %>
 <dialog id="dlg-camera" class="card dlg dlg-camera">
   <h2 class="title ink">Your hand is the controller</h2>
-  <div class="cam-view"><img id="cam-preview" data-mirror alt="Your camera"></div>
+  <div class="cam-view"><canvas id="cam-preview-live" data-mirror aria-label="Your camera" hidden></canvas></div>
   <p class="strong" id="cam-text" role="status"></p>
   <p class="cam-shared" id="cam-shared" hidden>📷 The other players will see your camera while you draw.</p>
   <ul class="poses">

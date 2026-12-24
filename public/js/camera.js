@@ -1,7 +1,7 @@
 class AirCamera {
   constructor({ socket, board, toast }) {
     Object.assign(this, { socket, board, toast, status: 'off', why: '', share: false, tracker: new HandTracker(), seen: new Set(), onChange: () => {} });
-    Object.assign(this, { lastSeen: 0, lastMouse: 0, lastArtist: 0, pen: null, target: null, targetSince: 0, picked: false });
+    Object.assign(this, { lastSeen: 0, lastMouse: 0, lastArtist: 0, lastShared: 0, pen: null, target: null, targetSince: 0, picked: false });
     this.$ = (id) => document.getElementById(id);
     this.dialog = this.$('dlg-camera');
     this.$('cam-on').addEventListener('click', () => this.start());
@@ -19,7 +19,7 @@ class AirCamera {
     this.reset('starting', 'Starting the camera… Allow it if your browser asks. The first time can take a few seconds.');
     this.tracker.start({
       onHand: (hand) => this.track(hand),
-      onPreview: (jpeg) => this.preview(jpeg),
+      onFrame: () => this.preview(),
       onEnd: (message) => { this.reset('failed', message); this.announce(); this.toast(message); },
     });
   }
@@ -38,7 +38,7 @@ class AirCamera {
     this.seen.clear();
     this.away();
     this.$('cam-text').textContent = text;
-    ['cam-preview', 'lobby-webcam', 'webcam'].forEach((id) => this.$(id).removeAttribute('src'));
+    this.$('webcam').removeAttribute('src');
     this.render();
   }
 
@@ -54,16 +54,28 @@ class AirCamera {
     else if (Date.now() - this.lastSeen > 250) this.away();
   }
 
-  preview(jpeg) {
-    this.picture('cam-preview', jpeg);
-    this.picture('lobby-webcam', jpeg);
-    if (this.board.enabled) this.picture('webcam', jpeg);
-    if (this.share && this.socket.connected) this.socket.volatile.emit('camera:picture', jpeg);
+  preview() {
+    if (!this.on) return;
+    ['cam-preview', 'lobby-webcam', 'webcam'].forEach((id) => {
+      const canvas = this.$(`${id}-live`);
+      if (!canvas.hidden && canvas.clientWidth) this.tracker.paint(canvas, 480);
+    });
+    if (!this.share || !this.socket.connected || Date.now() - this.lastShared < 90) return;
+    this.lastShared = Date.now();
+    this.tracker.picture((jpeg) => { if (this.share) this.socket.volatile.emit('camera:picture', jpeg); });
   }
+
+  isLive(id) { return !this.$(`${id}-live`).hidden || this.$(id).hasAttribute('src'); }
 
   artist(jpeg) {
     this.lastArtist = Date.now();
     this.picture('webcam', jpeg);
+  }
+
+  showLive() {
+    this.$('cam-preview-live').hidden = !this.on;
+    this.$('lobby-webcam-live').hidden = !this.on;
+    this.$('webcam-live').hidden = !this.on || !this.board.enabled;
   }
 
   noArtist() {
@@ -81,6 +93,7 @@ class AirCamera {
   }
 
   render() {
+    this.showLive();
     document.body.classList.toggle('camera-on', this.on);
     this.$('cam-on').hidden = this.on || this.status === 'starting';
     this.$('cam-again').hidden = !this.on;

@@ -151,6 +151,7 @@
     else { show('game'); renderGame(); }
     $$('[data-code-text]').forEach((n) => { n.textContent = state.code; });
     board.setEnabled(state.phase === 'drawing' && drawing());
+    camera.showLive();
     camera.share = state.settings.showCamera && state.cameraOk && board.enabled;
     $$('.practice-only').forEach((n) => { n.hidden = !state.practice || state.phase !== 'drawing'; });
     $$('.group-only').forEach((n) => { n.hidden = state.practice; });
@@ -191,7 +192,7 @@
 
   function renderBox(id, [title, why, button], live) {
     const box = $(`#${id}-box`);
-    const isLive = $(`#${id}`).hasAttribute('src');
+    const isLive = camera.isLive(id);
     box.classList.toggle('live', isLive);
     $('.webcam-why b', box).textContent = title;
     $('.webcam-why span', box).textContent = why;

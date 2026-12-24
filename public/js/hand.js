@@ -18,22 +18,56 @@ class HandTracker {
 
   clear() {
     Object.assign(this, { fingers: [false, false, false, false], gesture: 'pause', newGesture: 'pause', newCount: 0 });
-    Object.assign(this, { x: null, y: null, rawX: 0, rawY: 0, speedX: 0, speedY: 0, seenTime: 0, count: 0 });
+    Object.assign(this, { x: null, y: null, rawX: 0, rawY: 0, speedX: 0, speedY: 0, seenTime: 0, points: null });
   }
 
   static load() {
-    HandTracker.loading ||= (async () => {
-      const { FilesetResolver, HandLandmarker } = await import(`${HandTracker.LIBRARY}/vision_bundle.mjs`);
-      const files = await FilesetResolver.forVisionTasks(`${HandTracker.LIBRARY}/wasm`);
-      return HandLandmarker.createFromOptions(files, {
-        baseOptions: { modelAssetPath: HandTracker.MODEL, delegate: 'CPU' },
-        runningMode: 'VIDEO',
-        numHands: 1,
-        minHandDetectionConfidence: 0.6,
-      });
-    })();
+    HandTracker.loading ||= HandTracker.inWorker().catch((error) => {
+      console.warn('Tracking on the page instead of a worker.', error);
+      return HandTracker.onPage();
+    });
     HandTracker.loading.catch(() => { HandTracker.loading = null; });
     return HandTracker.loading;
+  }
+
+  static async inWorker() {
+    const worker = new Worker('/js/hand-worker.js', { type: 'module' });
+    const waiting = new Map();
+    let count = 0;
+    const ask = (message, transfer = []) => new Promise((resolve, reject) => {
+      count += 1;
+      waiting.set(count, { resolve, reject });
+      worker.postMessage({ ...message, id: count }, transfer);
+    });
+    worker.onmessage = ({ data }) => {
+      const { resolve, reject } = waiting.get(data.id);
+      waiting.delete(data.id);
+      if (data.error) reject(new Error(data.error));
+      else resolve(data);
+    };
+    worker.onerror = () => {
+      waiting.forEach(({ reject }) => reject(new Error('The tracking worker stopped.')));
+      waiting.clear();
+    };
+    try {
+      await ask({ library: HandTracker.LIBRARY, model: HandTracker.MODEL });
+    } catch (error) { worker.terminate(); throw error; }
+    return async (video, time) => {
+      const bitmap = await createImageBitmap(video);
+      return (await ask({ bitmap, time }, [bitmap])).hand;
+    };
+  }
+
+  static async onPage() {
+    const { FilesetResolver, HandLandmarker } = await import(`${HandTracker.LIBRARY}/vision_bundle.mjs`);
+    const files = await FilesetResolver.forVisionTasks(`${HandTracker.LIBRARY}/wasm`);
+    const detector = await HandLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: HandTracker.MODEL, delegate: 'CPU' },
+      runningMode: 'VIDEO',
+      numHands: 1,
+      minHandDetectionConfidence: 0.6,
+    });
+    return async (video, time) => detector.detectForVideo(video, time).landmarks[0] || null;
   }
 
   static explain({ name }) {
@@ -46,10 +80,10 @@ class HandTracker {
     }[name] || "Hand tracking couldn't start. Check your connection and try again.";
   }
 
-  async start({ onHand, onPreview, onEnd }) {
+  async start({ onHand, onFrame, onEnd }) {
     this.stop();
     this.clear();
-    const { run } = this;
+    const { run, video } = this;
     const current = () => run === this.run;
     const fail = (error) => {
       if (!current()) return;
@@ -66,20 +100,37 @@ class HandTracker {
       if (!current()) { stream.getTracks().forEach((t) => t.stop()); return; }
       this.stream = stream;
       stream.getVideoTracks()[0].addEventListener('ended', () => fail({ name: 'NotReadableError' }));
-      this.video.srcObject = stream;
-      const [detector] = await Promise.all([HandTracker.load(), this.video.play()]);
+      video.srcObject = stream;
+      const [detect] = await Promise.all([HandTracker.load(), video.play()]);
       if (!current()) return;
       this.stayAwake(current);
-      let shown = -1;
+      let busy = false;
+      let missed = false;
+      const look = async () => {
+        busy = true;
+        missed = false;
+        try {
+          const now = performance.now();
+          this.lastTime = Math.max(this.lastTime + 1, now);
+          const { videoWidth: w, videoHeight: h } = video;
+          const found = await detect(video, this.lastTime);
+          if (!current()) return;
+          this.points = found && found.map((p) => [p.x * w, p.y * h]);
+          onHand(this.track(this.points, w, h, now / 1000));
+        } catch (error) {
+          HandTracker.loading = null;
+          fail(error);
+        } finally { busy = false; }
+        if (missed && current()) look();
+      };
+      const nextFrame = (fn) => (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(fn) : requestAnimationFrame(fn));
       const step = () => {
         if (!current()) return;
-        try {
-          if (this.video.currentTime !== shown) {
-            shown = this.video.currentTime;
-            this.frame(detector, onHand, (jpeg) => { if (current()) onPreview(jpeg); });
-          }
-          requestAnimationFrame(step);
-        } catch (error) { fail(error); }
+        nextFrame(step);
+        if (!video.videoWidth) return;
+        onFrame();
+        if (busy) missed = true;
+        else look();
       };
       step();
     } catch (error) { fail(error); }
@@ -100,17 +151,6 @@ class HandTracker {
     if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
     this.stream = null;
     this.video.srcObject = null;
-  }
-
-  frame(detector, onHand, onPreview) {
-    const { videoWidth: w, videoHeight: h } = this.video;
-    const now = performance.now();
-    this.lastTime = Math.max(this.lastTime + 1, now);
-    const { landmarks } = detector.detectForVideo(this.video, this.lastTime);
-    const points = landmarks[0] ? landmarks[0].map((p) => [p.x * w, p.y * h]) : null;
-    onHand(this.track(points, w, h, now / 1000));
-    this.count += 1;
-    if (this.count % 3 === 0) this.preview(points, w, h, onPreview);
   }
 
   static box(w, h) {
@@ -170,29 +210,34 @@ class HandTracker {
     this.y = blend(this.y, y, t);
   }
 
-  preview(points, w, h, onPreview) {
-    const { canvas } = this;
-    const scale = 320 / w;
-    canvas.width = 320;
-    canvas.height = Math.round(h * scale);
+  paint(canvas, width) {
+    const { points, video: { videoWidth: w, videoHeight: h } } = this;
+    const scale = width / w;
+    const height = Math.round(h * scale);
+    if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
     const ctx = canvas.getContext('2d');
-    ctx.drawImage(this.video, 0, 0, canvas.width, canvas.height);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(this.video, 0, 0, width, height);
     ctx.scale(scale, scale);
     const box = HandTracker.box(w, h);
-    Object.assign(ctx, { lineWidth: 2 / scale, strokeStyle: '#ffff00' });
+    const thin = w / 320;
+    Object.assign(ctx, { lineWidth: 2 * thin, strokeStyle: '#ffff00' });
     ctx.strokeRect(box.x, box.y, box.width, box.height);
-    if (points) {
-      ctx.strokeStyle = '#3ddc97';
-      HandTracker.BONES.forEach((bone) => {
-        ctx.beginPath();
-        bone.forEach((i) => ctx.lineTo(...points[i]));
-        ctx.stroke();
-      });
-      ctx.fillStyle = '#ff5c5c';
+    if (!points) return;
+    ctx.strokeStyle = '#3ddc97';
+    HandTracker.BONES.forEach((bone) => {
       ctx.beginPath();
-      ctx.arc(...points[8], 5 / scale, 0, 7);
-      ctx.fill();
-    }
-    canvas.toBlob((jpeg) => { if (jpeg) onPreview(jpeg); }, 'image/jpeg', 0.7);
+      bone.forEach((i) => ctx.lineTo(...points[i]));
+      ctx.stroke();
+    });
+    ctx.fillStyle = '#ff5c5c';
+    ctx.beginPath();
+    ctx.arc(...points[8], 5 * thin, 0, 7);
+    ctx.fill();
+  }
+
+  picture(send) {
+    this.paint(this.canvas, 320);
+    this.canvas.toBlob((jpeg) => { if (jpeg) send(jpeg); }, 'image/jpeg', 0.7);
   }
 }

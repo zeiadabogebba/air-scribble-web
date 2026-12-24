@@ -229,19 +229,19 @@ button:disabled { cursor: default; }
 
 .cam-source { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .cam-view { display: none; margin: 0 auto; aspect-ratio: 4 / 3; width: min(100%, max(40vh, 100vh - 400px) * 4 / 3); overflow: hidden; background: #1d1033; }
-.camera-on .cam-view:has(img[src]) { display: block; }
+.camera-on .cam-view { display: block; }
 [data-mirror] { width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); }
-[data-mirror]:not([src]), .webcam.live .webcam-why { display: none; }
+img[data-mirror]:not([src]), .webcam.live .webcam-why { display: none; }
 .poses { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .poses li { padding: 8px 12px; border: 2px solid var(--ink); border-radius: 10px; }
 .poses li.seen { background: var(--ok-bg); border-color: var(--ok-text); color: var(--ok-text); }
 .webcam { gap: 1rem; margin: 0; flex: none; height: 37rem; text-align: center; background: #1d1033; color: #fff; overflow: hidden; }
-.webcam img { flex: 1; min-height: 0; }
+.webcam img, .webcam canvas { flex: 1; min-height: 0; }
 .webcam-why { display: grid; padding: 0 1.6rem; font-size: var(--t14); overflow-wrap: anywhere; }
 .webcam figcaption { width: 100%; margin-top: auto; padding: .6rem 1.4rem; text-align: left; font-size: var(--t14); background: var(--ink); }
 .webcam:not(.live)::before { content: '📷'; margin-top: auto; font-size: max(3rem, 18px); }
 .webcam.live { gap: 0; }
-.lobby .webcam { flex: 1 0 auto; height: auto; min-height: 20rem; border-radius: var(--r-md); } .lobby .webcam img { flex-basis: 0px; height: 0; }
+.lobby .webcam { flex: 1 0 auto; height: auto; min-height: 20rem; border-radius: var(--r-md); } .lobby .webcam :is(img, canvas) { flex-basis: 0px; height: 0; }
 .hand-lost { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255, 255, 255, .7); pointer-events: none; }
 .hand-lost .card { display: grid; justify-items: center; gap: 1rem; padding: 2.4rem; text-align: center; border-color: var(--pink); }
 #air-cursor { position: fixed; left: 0; top: 0; z-index: 15; pointer-events: none; }
