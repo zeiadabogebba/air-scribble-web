@@ -1,7 +1,7 @@
 class HandTracker {
   static LIBRARY = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
   static MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-  static BOX = { top: 0.03, height: 0.67, shape: 1.43, widest: 0.84 };
+  static BOX = { top: 0.03, height: 0.75, shape: 1.277, widest: 0.84 };
   static TIPS = [8, 12, 16, 20];
   static JOINTS = [6, 10, 14, 18];
   static BONES = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [0, 17]];
